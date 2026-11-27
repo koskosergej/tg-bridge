@@ -101,7 +101,11 @@ function tmux(args: string[], stdin?: string): string {
 }
 
 // Bracketed paste keeps a multi-line message as one prompt instead of submitting at the first newline.
+const isShellCommand = (text: string) => text.trimStart().startsWith('!');
+
 async function typeIntoClaude(text: string) {
+  // Every path into Claude goes through here, including suggestions, whose text Claude itself wrote.
+  if (isShellCommand(text) && !cfg.allowBang) throw new Error('Refused: "!" runs a shell command in Claude Code.');
   tmux(['load-buffer', '-b', 'tgbridge', '-'], text);
   tmux(['paste-buffer', '-b', 'tgbridge', '-d', '-p', '-t', cfg.tmuxTarget]);
   await Bun.sleep(300);
@@ -134,7 +138,7 @@ async function offerSuggestion(forTurn: number) {
   for (let attempt = 0; attempt < 10 && forTurn === turn && away; attempt++) {
     await Bun.sleep(1500);
     const text = forTurn === turn ? readSuggestion() : undefined;
-    if (!text) continue;
+    if (!text || (isShellCommand(text) && !cfg.allowBang)) continue;
     const id = randomBytes(6).toString('hex');
     offered = {id, text, turn: forTurn};
     await send(`💡 ${text}`, {reply_markup: {inline_keyboard: [[{text: '➡️ Send it', callback_data: `s:${id}`}]]}});
@@ -187,7 +191,7 @@ async function onMessage(msg: TgMessage) {
   const [word = '', ...args] = text.split(/\s+/);
   const command = word.replace(/@\w+$/, '');
   if (command.startsWith('/') && (await handleCommand(command, args)) !== undefined) return;
-  if (text.startsWith('!') && !cfg.allowBang) return send('Refused: "!" runs a shell command in Claude Code.');
+  if (isShellCommand(text) && !cfg.allowBang) return send('Refused: "!" runs a shell command in Claude Code.');
 
   if (Bun.spawnSync([TMUX, ...(cfg.tmuxSocket ? ['-L', cfg.tmuxSocket] : []), 'has-session', '-t', cfg.tmuxTarget]).exitCode !== 0) {
     return send(`No tmux session "${cfg.tmuxTarget}". Run start.sh in a terminal, then run claude in it.`);
