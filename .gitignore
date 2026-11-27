@@ -1,0 +1,7 @@
+# Holds the bot token and the hook secret.
+.env
+bridge.log
+*.bak*
+node_modules/
+.DS_Store
+.idea/
