@@ -16,7 +16,8 @@ plugins are unavailable. Bun + TypeScript with no dependencies, plus POSIX shell
 - `start.sh` / `kill.sh`: tmux session `tgbridge` runs the bridge, session `claude` runs Claude Code.
   `--bridge-only` touches only the bridge.
 - `install.sh`: idempotently adds or removes (`--uninstall`) this folder's hooks in `~/.claude/settings.json`
-  and installs `skill/SKILL.md` as `~/.claude/skills/tg-bridge`, replacing `__BRIDGE_DIR__` with the absolute path.
+  and installs `skill/SKILL.md` as `~/.claude/skills/tg-bridge`, replacing the example path
+  `/Users/you/projects/tg-bridge` with this folder's absolute path. Keep that exact example path in the file.
 
 ## Invariants: do not break these
 

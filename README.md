@@ -154,6 +154,17 @@ This:
 
 - installs the `/tg-bridge` skill into `~/.claude/skills/tg-bridge/`, so you can run `/tg-bridge start`,
   `/tg-bridge stop`, `/tg-bridge kill` and `/tg-bridge status` from any Claude Code session.
+  `skill/SKILL.md` is the skill written for an example clone at `/Users/you/projects/tg-bridge`; `install.sh`
+  replaces that path with this folder's. To install it by hand instead, copy it to
+  `~/.claude/skills/tg-bridge/SKILL.md` and replace the path with your clone's absolute path (no `~`: the skill
+  matches the bridge process by its full path).
+
+  | Command | Does |
+  | --- | --- |
+  | `/tg-bridge start` | starts the bridge only (`start.sh --bridge-only`) |
+  | `/tg-bridge stop` | stops the bridge; the `claude` session keeps running |
+  | `/tg-bridge kill` (or `stop-all`) | stops the bridge and the `claude` session, unless you run it from inside that session |
+  | `/tg-bridge status` | tmux sessions, whether the bridge runs, the last lines of `bridge.log` |
 
 Each hook command starts with `[ -n "$TMUX" ] || exit 0`, and `hook.ts` also checks that it runs inside the tmux
 session named `TMUX_TARGET`. Claude sessions anywhere else are unaffected and pay no noticeable cost.
@@ -319,5 +330,5 @@ Then delete this folder and, if you no longer need it, the bot (`/deletebot` in 
 | `config.ts` | reads `.env` and environment variables |
 | `start.sh` / `kill.sh` | start and stop the bridge and the `claude` session |
 | `install.sh` | installs or removes the hooks and the skill |
-| `skill/SKILL.md` | template of the `/tg-bridge` skill (`install.sh` fills in the path) |
+| `skill/SKILL.md` | the `/tg-bridge` skill, written for the example path `/Users/you/projects/tg-bridge` (`install.sh` swaps in the real one) |
 | `.env.example` | configuration template |

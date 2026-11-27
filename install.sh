@@ -29,7 +29,7 @@ mv "$SETTINGS.tmp" "$SETTINGS"
 
 if $ADD; then
   mkdir -p "$SKILL_DIR"
-  sed "s#__BRIDGE_DIR__#$DIR#g" "$DIR/skill/SKILL.md" > "$SKILL_DIR/SKILL.md"
+  sed "s#/Users/you/projects/tg-bridge#$DIR#g" "$DIR/skill/SKILL.md" > "$SKILL_DIR/SKILL.md"
   echo "Hooks added to $SETTINGS (backup: $SETTINGS.bak-tg-bridge); /tg-bridge skill installed."
 else
   rm -rf "$SKILL_DIR"
